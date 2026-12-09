@@ -1061,13 +1061,14 @@ const sep = String.fromCharCode(47);
 const proto = 'https:' + sep + sep;
 const tituloSeguro = encodeURIComponent(titulo);
 const baseYT = 'https://' + 'www.youtube.com';
-const urlYTSearch = baseYT + '/results?search_query=' + tituloSeguro + '+anime+trailer';
+const urlYTSearch = 'https://' + 'https://youtube.com' + tituloSeguro + '+anime+trailer';
 const urlYTWatch = tieneTrailer
-  ? baseYT + '/watch?v=' + encodeURIComponent(anime.trailer.id)
+  ? 'https://' + 'youtu.be/' + encodeURIComponent(anime.trailer.id)
   : urlYTSearch;
 const urlYTEmbed = tieneTrailer
-  ? baseYT + '/embed/' + encodeURIComponent(anime.trailer.id) + '?rel=0'
+  ? 'https://' + 'https://youtube-nocookie.com' + encodeURIComponent(anime.trailer.id) + '?rel=0&playsinline=1'
   : '';
+
 
 if (fechaObjProximo) {
 const fechaSig = new Date(fechaObjProximo);
@@ -1189,13 +1190,14 @@ btnTrailer.textContent = tieneTrailer ? t.verTrailer : t.buscarTrailer;
       linkFallback.href = urlYTWatch;
       linkFallback.target = '_blank';
       linkFallback.rel = 'noopener noreferrer';
-      linkFallback.textContent = '↗ Si el video no carga aquí, ábrelo directamente en YouTube';
+      linkFallback.textContent = '↗ Abrir directamente en la app de YouTube';
       linkFallback.style.display = 'inline-block';
       linkFallback.style.marginTop = '8px';
       linkFallback.style.fontSize = '13px';
       linkFallback.style.color = '#70a1ff';
       linkFallback.style.textDecoration = 'none';
       divVideoWrapper.appendChild(linkFallback);
+
 
       btnTrailer.textContent = t.ocultarTrailer;
     }
