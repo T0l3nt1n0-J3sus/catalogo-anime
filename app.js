@@ -1038,9 +1038,9 @@ textoProximoEp = 'Ep. #' + proxEp.episode + ' (' + dEp + '/' + mEp + '/' + aEp +
 const sep = String.fromCharCode(47);
 const proto = 'https:' + sep + sep;
 const tituloSeguro = encodeURIComponent(titulo);
-const urlYTSearch = proto + 'youtube.com' + sep + 'results?search_query=' + tituloSeguro + '+anime+trailer';
-const urlYTEmbed = tieneTrailer ? proto + 'youtube.com' + sep + 'embed' + sep + encodeURIComponent(anime.trailer.id) + '?autoplay=1' : '';
-let fechaInicioCal, fechaFinCal, tituloEventoCal;
+const urlYTSearch = proto + 'https://youtube.com' + sep + 'results?search_query=' + tituloSeguro + '+anime+trailer';
+const urlYTWatch = tieneTrailer ? proto + 'https://youtube.com' + sep + 'watch?v=' + encodeURIComponent(anime.trailer.id) : urlYTSearch;
+const urlYTEmbed = tieneTrailer ? proto + 'https://youtube.com' + sep + 'embed' + sep + encodeURIComponent(anime.trailer.id) : '';
 if (fechaObjProximo) {
 const fechaSig = new Date(fechaObjProximo);
 fechaSig.setDate(fechaObjProximo.getDate() + 1);
@@ -1136,27 +1136,44 @@ divAcciones.className = 'acciones-modal';
 const btnTrailer = document.createElement('button');
 btnTrailer.className = 'btn-trailer';
 btnTrailer.textContent = tieneTrailer ? t.verTrailer : t.buscarTrailer;
-btnTrailer.onclick = () => {
-if (!tieneTrailer) {
-window.open(urlYTSearch, '_blank', 'noopener,noreferrer');
-return;
-}
-const yaAbierto = divVideoWrapper.querySelector('iframe');
-if (yaAbierto) {
-divVideoWrapper.innerHTML = '';
-btnTrailer.textContent = t.verTrailer;
-} else {
-const cajaVideo = document.createElement('div');
-cajaVideo.className = 'contenedor-video';
-const iframe = document.createElement('iframe');
-iframe.src = urlYTEmbed;
-iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
-iframe.allowFullscreen = true;
-cajaVideo.appendChild(iframe);
-divVideoWrapper.appendChild(cajaVideo);
-btnTrailer.textContent = t.ocultarTrailer;
-}
-};
+  btnTrailer.onclick = () => {
+    if (!tieneTrailer) {
+      window.open(urlYTSearch, '_blank', 'noopener,noreferrer');
+      return;
+    }
+    const yaAbierto = divVideoWrapper.querySelector('iframe');
+    if (yaAbierto) {
+      divVideoWrapper.innerHTML = '';
+      btnTrailer.textContent = t.verTrailer;
+    } else {
+      const cajaVideo = document.createElement('div');
+      cajaVideo.className = 'contenedor-video';
+
+      const iframe = document.createElement('iframe');
+      iframe.src = urlYTEmbed;
+      iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+      iframe.allowFullscreen = true;
+      cajaVideo.appendChild(iframe);
+      divVideoWrapper.appendChild(cajaVideo);
+
+      // Enlace directo de respaldo si el estudio bloquea el video incrustado (Error 153 / 150)
+      const linkFallback = document.createElement('a');
+      linkFallback.href = urlYTWatch;
+      linkFallback.target = '_blank';
+      linkFallback.rel = 'noopener noreferrer';
+      linkFallback.textContent = '↗ Si el video no carga aquí, ábrelo directamente en YouTube';
+      linkFallback.style.display = 'inline-block';
+      linkFallback.style.marginTop = '8px';
+      linkFallback.style.fontSize = '13px';
+      linkFallback.style.color = '#70a1ff';
+      linkFallback.style.textDecoration = 'none';
+      divVideoWrapper.appendChild(linkFallback);
+
+      btnTrailer.textContent = t.ocultarTrailer;
+    }
+  };
+
 divAcciones.appendChild(btnTrailer);
 const plataformas = (anime.externalLinks || []).filter(link => link.type === 'STREAMING');
 if (plataformas.length > 0) {
