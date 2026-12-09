@@ -1040,7 +1040,9 @@ const proto = 'https:' + sep + sep;
 const tituloSeguro = encodeURIComponent(titulo);
 const urlYTSearch = proto + 'https://youtube.com' + sep + 'results?search_query=' + tituloSeguro + '+anime+trailer';
 const urlYTWatch = tieneTrailer ? proto + 'https://youtube.com' + sep + 'watch?v=' + encodeURIComponent(anime.trailer.id) : urlYTSearch;
-const urlYTEmbed = tieneTrailer ? proto + 'https://youtube.com' + sep + 'embed' + sep + encodeURIComponent(anime.trailer.id) : '';
+const urlYTEmbed = tieneTrailer
+  ? proto + 'https://youtube.com' + sep + 'embed' + sep + encodeURIComponent(anime.trailer.id) + '?rel=0&origin=' + encodeURIComponent(window.location.origin)
+  : '';
 if (fechaObjProximo) {
 const fechaSig = new Date(fechaObjProximo);
 fechaSig.setDate(fechaObjProximo.getDate() + 1);
