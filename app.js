@@ -1271,9 +1271,100 @@ window.addEventListener('load', () => {
 navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW:', err));
 });
 }
+// --- BOTÓN UNIVERSAL PARA INSTALAR LA APP (Chrome, Edge, Android, Opera GX, Safari) ---
+let eventoInstalacionNativo = null;
+
+window.addEventListener('beforeinstallprompt', (e) => {
+  // Guarda el evento oficial de Chrome/Edge/Android para lanzarlo con nuestro botón
+  e.preventDefault();
+  eventoInstalacionNativo = e;
+});
+
+function inicializarBotonInstalar() {
+  const barraSuperior = document.querySelector('.barra-superior');
+  if (!barraSuperior) return;
+
+  // Si ya está abierta como app instalada, no mostrar el botón
+  if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+    return;
+  }
+
+  const btnInstalar = document.createElement('button');
+  btnInstalar.id = 'btn-instalar-app';
+  btnInstalar.className = 'btn-instalar-app';
+  btnInstalar.textContent = '📲 Instalar App';
+
+  btnInstalar.addEventListener('click', async () => {
+    // 1. Si el navegador soporta instalación directa (Chrome, Edge, Brave, Android)
+    if (eventoInstalacionNativo) {
+      eventoInstalacionNativo.prompt();
+      const { outcome } = await eventoInstalacionNativo.userChoice;
+      if (outcome === 'accepted') {
+        btnInstalar.style.display = 'none';
+      }
+      eventoInstalacionNativo = null;
+      return;
+    }
+
+    // 2. Si es Opera GX, Safari (iPhone/iPad) o Firefox, mostrar guía rápida según el navegador
+    mostrarGuiaInstalacionManual();
+  });
+
+  // Lo inserta al principio de la barra superior para que destaque
+  barraSuperior.insertBefore(btnInstalar, barraSuperior.firstChild);
+}
+function mostrarGuiaInstalacionManual() {
+  const ua = navigator.userAgent.toLowerCase();
+  const esIOS = /iphone|ipad|ipod/.test(ua);
+  const esOpera = /opr|opera/.test(ua);
+
+  let tituloGuia = '📲 Instalar AnimeWorld';
+  let pasosHTML = '';
+
+  if (esIOS) {
+    pasosHTML = `
+      <p><strong>En iPhone / iPad (Safari):</strong></p>
+      <ol>
+        <li>Toca el botón <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba ⬆️ en la barra inferior).</li>
+        <li>Desliza hacia abajo y selecciona <strong>"Agregar a inicio"</strong>.</li>
+        <li>Toca <strong>"Agregar"</strong> arriba a la derecha.</li>
+      </ol>
+    `;
+  } else if (esOpera) {
+    pasosHTML = `
+      <p><strong>En Opera GX / Opera (PC o Móvil):</strong></p>
+      <ol>
+        <li>Haz clic en el logo rojo de <strong>Opera (O)</strong> en la esquina superior izquierda (o en los 3 puntos en móvil).</li>
+        <li>Ve a <strong>Página</strong> &rarr; <strong>Guardar como acceso directo...</strong> (o <em>Instalar sitio</em>).</li>
+        <li>Marca la casilla <strong>"Abrir como ventana"</strong> y dale a <strong>Crear</strong>.</li>
+      </ol>
+    `;
+  } else {
+    pasosHTML = `
+      <p><strong>Cómo instalar en tu dispositivo:</strong></p>
+      <ol>
+        <li>Abre el menú de opciones de tu navegador (los <strong>3 puntos &vellip;</strong> arriba a la derecha).</li>
+        <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Añadir a la pantalla de inicio"</strong>.</li>
+        <li>¡Listo! Tendrás el ícono de AnimeWorld en tu escritorio o menú de apps.</li>
+      </ol>
+    `;
+  }
+
+  modalCuerpo.innerHTML = `
+    <div class="modal-guia-instalacion">
+      <h3>${tituloGuia}</h3>
+      <div class="pasos-instalacion">${pasosHTML}</div>
+      <button class="btn-ver-anime" onclick="cerrarModal()">Entendido</button>
+    </div>
+  `;
+
+  modal.classList.remove('oculto');
+  document.body.classList.add('modal-abierto');
+}
 inicializarSelectorIdiomas();
 inicializarFiltroGeneros();
 inicializarBotonSubir();
 cambiarIdioma(idiomaActual);
 verificarEstrenosDeHoy();
 cargarAnimes('seasons/now');
+inicializarBotonInstalar();

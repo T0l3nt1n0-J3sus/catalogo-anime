@@ -613,3 +613,55 @@ body.modal-abierto {
   background: rgba(255, 71, 87, 0.6);
   border-radius: 10px;
 }
+/* Botón visible para instalar la App en PC o Celular */
+.btn-instalar-app {
+  background: linear-gradient(135deg, #2ed573, #1eae60);
+  color: #090a0f;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-shadow: 0 4px 15px rgba(46, 213, 115, 0.35);
+  transition: all 0.25s ease;
+}
+
+.btn-instalar-app:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 6px 20px rgba(46, 213, 115, 0.6);
+}
+
+/* Ocultar el botón si el usuario ya abrió la web desde la app instalada */
+@media all and (display-mode: standalone) {
+  .btn-instalar-app {
+    display: none !important;
+  }
+}
+
+/* Caja de instrucciones para Opera GX / Safari / Firefox */
+.modal-guia-instalacion {
+  text-align: center;
+  padding: 10px 5px;
+}
+
+.modal-guia-instalacion h3 {
+  color: #2ed573;
+  margin-top: 0;
+  font-size: 1.4rem;
+}
+
+.pasos-instalacion {
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 15px 20px;
+  text-align: left;
+  margin: 15px 0;
+  line-height: 1.7;
+  color: #dfe4ea;
+  font-size: 14.5px;
+}
+
