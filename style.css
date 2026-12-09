@@ -139,11 +139,10 @@ header h1 {
 .grid-anime {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-  gap: 25px;
+  gap: 32px;
   max-width: 1250px;
   margin: 0 auto;
 }
-
 .mensaje {
   grid-column: 1 / -1;
   text-align: center;
@@ -190,6 +189,7 @@ header h1 {
   position: absolute;
   top: 10px;
   right: 10px;
+  z-index: 2;
   background-color: #ffa502;
   color: #000;
   font-weight: bold;
@@ -327,4 +327,242 @@ header h1 {
 .btn-ver-anime:hover {
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(46, 213, 115, 0.4);
+}
+/* Botón flotante para subir */
+.btn-subir {
+  position: fixed;
+  bottom: 25px;
+  right: 25px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #ff4757, #5352ed);
+  color: #ffffff;
+  border: none;
+  font-size: 22px;
+  font-weight: bold;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(255, 71, 87, 0.5);
+  z-index: 900;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(20px);
+  transition: all 0.3s ease;
+}
+
+.btn-subir.visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.btn-subir:hover {
+  transform: translateY(-4px) scale(1.08);
+  box-shadow: 0 8px 25px rgba(83, 82, 237, 0.7);
+}
+/* Etiquetas de géneros/categorías en el modal */
+.contenedor-generos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.tag-genero {
+  background-color: rgba(112, 161, 255, 0.15);
+  color: #70a1ff;
+  border: 1px solid rgba(112, 161, 255, 0.4);
+  padding: 4px 12px;
+  border-radius: 15px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* Destacado especial para Horror y Suspenso */
+.tag-genero.terror {
+  background-color: rgba(255, 71, 87, 0.2);
+  color: #ff6b81;
+  border-color: #ff4757;
+}
+
+.tag-genero.suspenso {
+  background-color: rgba(155, 89, 182, 0.25);
+  color: #d291ff;
+  border-color: #9b59b6;
+}
+/* Selector de filtro por género */
+.contenedor-filtro-genero {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;
+}
+
+.select-genero {
+  background-color: rgba(31, 34, 42, 0.9);
+  color: #ffffff;
+  border: 1px solid #2f3542;
+  padding: 10px 20px;
+  border-radius: 25px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+.select-genero:hover, .select-genero:focus {
+  border-color: #ff4757;
+  box-shadow: 0 0 12px rgba(255, 71, 87, 0.35);
+}
+
+/* Iluminación dinámica en tarjetas según color de portada */
+.tarjeta-anime {
+  --color-portada: #ff4757;
+  border: 1px solid color-mix(in srgb, var(--color-portada) 45%, transparent);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-portada) 28%, rgba(0, 0, 0, 0.6));
+}
+
+.tarjeta-anime:hover {
+  border-color: var(--color-portada);
+  box-shadow: 
+    0 15px 35px color-mix(in srgb, var(--color-portada) 55%, rgba(0, 0, 0, 0.8)),
+    0 0 22px color-mix(in srgb, var(--color-portada) 45%, transparent);
+}
+/* Efecto Ambilight multicolor real detrás de cada tarjeta */
+.tarjeta-anime {
+  overflow: visible !important;
+  z-index: 1;
+}
+
+.tarjeta-anime:hover {
+  z-index: 10;
+}
+
+/* El resplandor multicolor clonado de la portada */
+/* El resplandor multicolor visible TODO el tiempo */
+.glow-ambilight {
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 18px;
+  filter: blur(20px) saturate(240%) brightness(1.25);
+  opacity: 0.88;
+  z-index: -1;
+  transition: all 0.4s ease;
+  pointer-events: none;
+  animation: pulsoLuz 4s ease-in-out infinite alternate;
+}
+
+@keyframes pulsoLuz {
+  from {
+    opacity: 0.82;
+    transform: scale(0.99);
+  }
+  to {
+    opacity: 0.96;
+    transform: scale(1.02);
+  }
+}
+
+/* Al pasar el ratón se intensifica aún más */
+.tarjeta-anime:hover .glow-ambilight {
+  top: -8px;
+  left: -8px;
+  right: -8px;
+  bottom: -8px;
+  filter: blur(26px) saturate(280%) brightness(1.4);
+  opacity: 1;
+  animation: none;
+}
+
+
+/* Al pasar el ratón, la luz multicolor se expande y brilla con más fuerza */
+.tarjeta-anime:hover .glow-ambilight {
+  top: -4px;
+  left: -4px;
+  right: -4px;
+  bottom: -4px;
+  filter: blur(24px) saturate(240%) brightness(1.3);
+  opacity: 0.95;
+}
+
+/* Aseguramos que la portada y el texto mantengan sus esquinas redondeadas */
+.tarjeta-anime > img {
+  border-radius: 14px 14px 0 0;
+}
+
+.tarjeta-anime .info {
+  border-radius: 0 0 14px 14px;
+}
+.modal-contenido {
+  overflow: visible !important;
+}
+
+.modal-glow-ambilight {
+  position: absolute;
+  inset: -6px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 20px;
+  filter: blur(28px) saturate(220%);
+  opacity: 0.55;
+  z-index: -1;
+  pointer-events: none;
+}
+/* Banner panorámico en el modal */
+.modal-banner {
+  width: calc(100% + 60px);
+  height: 180px;
+  margin: -30px -30px 20px -30px;
+  background-size: cover;
+  background-position: center;
+  border-radius: 16px 16px 0 0;
+  position: relative;
+}
+
+.modal-banner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom, rgba(20, 22, 32, 0.15) 0%, #141620 100%);
+}
+
+/* Reproductor de tráiler incrustado */
+.contenedor-video {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%; /* Proporción 16:9 */
+  margin: 15px 0;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+  background: #000;
+}
+
+.contenedor-video iframe {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: none;
+}
+
+/* Caja de cuenta regresiva en vivo */
+.contador-vivo {
+  display: inline-block;
+  background: rgba(46, 213, 115, 0.12);
+  border: 1px solid rgba(46, 213, 115, 0.4);
+  color: #2ed573;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-weight: 700;
+  font-size: 13.5px;
+  margin: 6px 0 10px 0;
+  font-variant-numeric: tabular-nums;
 }
