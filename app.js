@@ -935,45 +935,67 @@ contenedor.appendChild(tarjeta);
 });
 }
 async function traducirSinopsis(animeId, textoHTML, idiomaDestino) {
-const claveCache = 'traduccion_' + idiomaDestino + '_' + animeId;
-const traduccionGuardada = sessionStorage.getItem(claveCache);
-if (traduccionGuardada) return traduccionGuardada;
-const textoLimpio = limpiarHTML(textoHTML);
-if (idiomaDestino === 'en') return textoLimpio;
-const bloques = [];
-let restante = textoLimpio;
-while (restante.length > 0) {
-if (restante.length <= 450) {
-bloques.push(restante);
-break;
+  const claveCache = 'traduccion_v3_' + idiomaDestino + '_' + animeId;
+  const traduccionGuardada = localStorage.getItem(claveCache);
+  if (traduccionGuardada) return traduccionGuardada;
+
+  const textoLimpio = limpiarHTML(textoHTML);
+  if (idiomaDestino === 'en' || !textoLimpio) return textoLimpio;
+
+  // 1. Primer intento: Google Translate (subdominio https://googleapis.com)
+  try {
+    const hostGoogle = 'translate.' + 'googleapis.com';
+    const rutaGoogle = '/translate_a/single?client=gtx&sl=en&tl=' + encodeURIComponent(idiomaDestino) + '&dt=t&q=' + encodeURIComponent(textoLimpio);
+    const resGoogle = await fetch('https://' + hostGoogle + rutaGoogle);
+    const datosGoogle = await resGoogle.json();
+
+    if (datosGoogle && Array.isArray(datosGoogle[0])) {
+      const textoTraducido = datosGoogle[0].map(parte => parte[0]).join('');
+      if (textoTraducido && textoTraducido.trim().length > 0) {
+        localStorage.setItem(claveCache, textoTraducido);
+        return textoTraducido;
+      }
+    }
+  } catch (e) {
+    console.warn('Motor 1 falló, probando Lingva...', e);
+  }
+
+  // 2. Segundo intento: Lingva Translate (gratuito, sin límite diario y con CORS abierto)
+  try {
+    const hostLingva = 'lingva.' + 'thedaviddoe.com';
+    const resLingva = await fetch('https://' + hostLingva + '/api/v1/en/' + encodeURIComponent(idiomaDestino) + '/' + encodeURIComponent(textoLimpio));
+    const datosLingva = await resLingva.json();
+
+    if (datosLingva && datosLingva.translation) {
+      localStorage.setItem(claveCache, datosLingva.translation);
+      return datosLingva.translation;
+    }
+  } catch (e) {
+    console.warn('Motor 2 falló, probando MyMemory...', e);
+  }
+
+  // 3. Tercer intento (Respaldo): MyMemory
+  try {
+    const fragmento = textoLimpio.substring(0, 480);
+    const hostMM = 'api.mymemory.' + 'translated.net';
+    const resMM = await fetch('https://' + hostMM + '/get?q=' + encodeURIComponent(fragmento) + '&langpair=en|' + idiomaDestino);
+    const datosMM = await resMM.json();
+
+    if (datosMM && datosMM.responseData && datosMM.responseData.translatedText) {
+      const resTexto = datosMM.responseData.translatedText;
+      if (!resTexto.includes('MYMEMORY WARNING')) {
+        const finalMM = resTexto + (textoLimpio.length > 480 ? '...' : '');
+        localStorage.setItem(claveCache, finalMM);
+        return finalMM;
+      }
+    }
+  } catch (e) {
+    console.warn('Respaldo 3 falló:', e);
+  }
+
+  return textoLimpio;
 }
-let corte = restante.lastIndexOf('. ', 450);
-if (corte === -1) corte = restante.lastIndexOf(' ', 450);
-if (corte === -1) corte = 450;
-bloques.push(restante.substring(0, corte + 1).trim());
-restante = restante.substring(corte + 1).trim();
-}
-try {
-const sep = String.fromCharCode(47);
-const baseTraductor = 'https:' + sep + sep + 'api.mymemory.translated.net' + sep + 'get';
-const traducciones = [];
-for (const bloque of bloques) {
-const urlApi = baseTraductor + '?q=' + encodeURIComponent(bloque) + '&langpair=en|' + idiomaDestino;
-const respuesta = await fetch(urlApi);
-const datos = await respuesta.json();
-if (datos && datos.responseData && datos.responseData.translatedText) {
-traducciones.push(datos.responseData.translatedText);
-} else {
-traducciones.push(bloque);
-}
-}
-const resultadoFinal = traducciones.join(' ');
-sessionStorage.setItem(claveCache, resultadoFinal);
-return resultadoFinal;
-} catch (error) {
-return textoLimpio;
-}
-}
+
 // Inicia la cuenta regresiva en vivo dentro del modal
 function iniciarContadorEnVivo(timestampMs, elementoDOM) {
 clearInterval(temporizadorContador);
@@ -1038,11 +1060,15 @@ textoProximoEp = 'Ep. #' + proxEp.episode + ' (' + dEp + '/' + mEp + '/' + aEp +
 const sep = String.fromCharCode(47);
 const proto = 'https:' + sep + sep;
 const tituloSeguro = encodeURIComponent(titulo);
-const urlYTSearch = proto + 'https://youtube.com' + sep + 'results?search_query=' + tituloSeguro + '+anime+trailer';
-const urlYTWatch = tieneTrailer ? proto + 'https://youtube.com' + sep + 'watch?v=' + encodeURIComponent(anime.trailer.id) : urlYTSearch;
+const baseYT = 'https://' + 'www.youtube.com';
+const urlYTSearch = baseYT + '/results?search_query=' + tituloSeguro + '+anime+trailer';
+const urlYTWatch = tieneTrailer
+  ? baseYT + '/watch?v=' + encodeURIComponent(anime.trailer.id)
+  : urlYTSearch;
 const urlYTEmbed = tieneTrailer
-  ? proto + 'https://youtube.com' + sep + 'embed' + sep + encodeURIComponent(anime.trailer.id) + '?rel=0&origin=' + encodeURIComponent(window.location.origin)
+  ? baseYT + '/embed/' + encodeURIComponent(anime.trailer.id) + '?rel=0'
   : '';
+
 if (fechaObjProximo) {
 const fechaSig = new Date(fechaObjProximo);
 fechaSig.setDate(fechaObjProximo.getDate() + 1);
@@ -1066,8 +1092,7 @@ fechaInicioCal = hoy.toISOString().slice(0, 10).replace(/-/g, '');
 fechaFinCal = manana.toISOString().slice(0, 10).replace(/-/g, '');
 tituloEventoCal = 'Estreno Anime: ' + titulo;
 }
-const urlCal = proto + 'google.com' + sep + 'calendar' + sep + 'render?action=TEMPLATE&text=' + encodeURIComponent(tituloEventoCal) + '&dates=' + fechaInicioCal + sep + fechaFinCal + '&details=' + encodeURIComponent('Ver en AnimeWorld');
-modalCuerpo.innerHTML = '';
+const urlCal = 'https://' + 'https://google.com' + encodeURIComponent(tituloEventoCal) + '&dates=' + fechaInicioCal + '/' + fechaFinCal + '&details=' + encodeURIComponent('Ver en AnimeWorld');
 // 1. Banner panorámico estilo Netflix (si existe bannerImage, o usa la portada difuminada)
 const divBanner = document.createElement('div');
 divBanner.className = 'modal-banner';
@@ -1190,7 +1215,7 @@ divAcciones.appendChild(btnVer);
 const btnBuscarVer = document.createElement('button');
 btnBuscarVer.className = 'btn-ver-anime';
 btnBuscarVer.textContent = t.dondeVer;
-const urlCrunchy = proto + 'crunchyroll.com' + sep + 'search?q=' + tituloSeguro;
+const urlCrunchy = 'https://' + 'https://crunchyroll.com' + tituloSeguro;
 btnBuscarVer.onclick = () => window.open(urlCrunchy, '_blank', 'noopener,noreferrer');
 divAcciones.appendChild(btnBuscarVer);
 }
@@ -1216,6 +1241,7 @@ divAcciones.appendChild(btnCalendar);
 }
 modalCuerpo.appendChild(divAcciones);
 modal.classList.remove('oculto');
+document.body.classList.add('modal-abierto');
 if (idiomaActual !== 'en' && anime.description) {
 const sinopsisTraducida = await traducirSinopsis(anime.id, anime.description, idiomaActual);
 const cajaSinopsis = document.getElementById('caja-sinopsis');
@@ -1225,10 +1251,12 @@ cajaSinopsis.textContent = sinopsisTraducida;
 }
 }
 function cerrarModal() {
-clearInterval(temporizadorContador);
-modalCuerpo.innerHTML = ''; // Detiene el video de YouTube inmediatamente al cerrar
-modal.classList.add('oculto');
+  clearInterval(temporizadorContador);
+  modalCuerpo.innerHTML = '';
+  modal.classList.add('oculto');
+  document.body.classList.remove('modal-abierto');
 }
+
 window.addEventListener('click', (e) => {
 if (e.target === modal) cerrarModal();
 });
